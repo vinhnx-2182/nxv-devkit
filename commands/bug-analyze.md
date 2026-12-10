@@ -70,8 +70,19 @@ the ticket or spec supports one, and the field stays open until the user answers
 
 ## After sign-off
 
-Once the user has signed off on every point (or no points remain to sign off), ask with
-`AskUserQuestion`: "Run `/nxv:test` to fix it now?"
+Once the user has signed off on every point (or no points remain to sign off):
+
+**The fix deviates from the spec ("CR owed" signed off)** → ask with `AskUserQuestion`: "Run
+`/nxv:cr` to update the spec first?"
+
+- **Run /nxv:cr (Recommended)** → invoke the `nxv:cr` skill via the `Skill` tool. `args` include:
+  the normalized ticket ref, screen, the spec lines that change and their agreed wording, the fix
+  direction. `/nxv:cr` updates the spec, then hands over to `/nxv:test` or `/nxv:plan` by size.
+- **Fix now, spec later** → run `/nxv:test` as below, with the deviation in `args`: it forces a
+  review there, and `/nxv:bug-report` tags it `(CR owed)` for QA.
+- **Not yet** → STOP, remind the user to type `/nxv:cr` when ready.
+
+**Otherwise** → ask with `AskUserQuestion`: "Run `/nxv:test` to fix it now?"
 
 - **Run /nxv:test (Recommended)** → invoke the `nxv:test` skill via the `Skill` tool. `args` include:
   the normalized ticket ref, screen, environment (device / OS / browser), the agreed fix

@@ -63,7 +63,9 @@ for your sign-off first.
 
 **QA bug**
 ```
-/nxv:bug-analyze <ticket>  →  sign-off  →  /nxv:test  →  /nxv:bug-report (called by /nxv:test)
+/nxv:bug-analyze <ticket>  →  sign-off
+                              ├─ fix matches the spec   →  /nxv:test  →  /nxv:bug-report (called by /nxv:test)
+                              └─ fix deviates from spec  →  /nxv:cr  →  Change request flow below
 ```
 - `/nxv:test` invokes `/nxv:bug-report` itself once the PR is open; it asks before posting to the
   ticket. Cause already known → `/nxv:test <bug>` directly.
