@@ -36,6 +36,73 @@ Main sources (all MIT, credited file by file in [NOTICE](NOTICE)):
 Project-specific names and data were removed before publishing; the practices kept are the ones
 that held up in day-to-day use.
 
+## Flows
+
+Which commands to chain for each kind of work. Every step that changes the spec or the code stops
+for your sign-off first.
+
+**New project, vague requirement**
+```
+/nxv:discover <RFP | email | meeting notes>  →  customer answers the Q&A  →  /nxv:discover update  →  /nxv:spec per Must function  →  New feature
+```
+
+**New feature**
+```
+/nxv:spec  →  /nxv:plan  →  /nxv:build  (or /nxv:build auto)  →  /nxv:test after-build  →  /nxv:ship
+```
+- Spec already at `spec.path` → start at `/nxv:plan`. Spec elsewhere (customer doc, PDF) →
+  `/nxv:spec` with it as input, so it lands at `spec.path` with the technical sections filled in.
+- `/nxv:build` does one task per commit; `auto` takes one approval for the whole plan.
+- `/nxv:test after-build` runs the suite once, reviews, verifies on Playwright / Simulator and opens
+  the PR without redoing TDD. `/nxv:ship` only when the change is headed for production.
+
+**Small, clear change** (no spec or plan needed)
+```
+/nxv:test <the task>  →  TDD  →  review  →  verify  →  PR
+```
+
+**QA bug**
+```
+/nxv:bug-analyze <ticket>  →  sign-off  →  /nxv:test  →  /nxv:bug-report (called by /nxv:test)
+```
+- `/nxv:test` invokes `/nxv:bug-report` itself once the PR is open; it asks before posting to the
+  ticket. Cause already known → `/nxv:test <bug>` directly.
+
+**Change request**
+```
+/nxv:cr <CR>  →  sign-off  →  spec updated + Change History row
+                 ├─ small  →  /nxv:test
+                 └─ large  →  /nxv:plan  →  /nxv:build  →  /nxv:test after-build
+```
+- Turns out to be a bug → `/nxv:cr` sends it to `/nxv:bug-analyze`; no spec yet → `/nxv:spec`.
+
+**Frontend PR check in a browser**
+```
+nxv:test-pr-e2e <PR link>  →  approve the test plan  →  video + screenshot per item  →  optional PR comment
+```
+- Runs on staging when the PR is in the staging branch, else on a local build of its head; the
+  optional layout and accessibility audit (`pnpm ui-audit`) is reviewed by `nxv:ui-reviewer`.
+
+**Release**
+```
+nxv:prepare-release-pr <base> <head>     head → staging / develop (weekly PR)
+nxv:prepare-release-pr <head>            cut release_vX.Y.Z from production, PR head → release branch
+nxv:prepare-release-pr release_vX.Y.Z    PR release branch → production
+nxv:review-release-pr FE|BE              pre-release checklist, result table written into the PR
+merge into production
+nxv:create-release-tag                   tag + GitHub release
+```
+- Hotfix: PR merged straight into production → `nxv:create-release-tag` (next PATCH suggested).
+
+**Standalone review and audits**: `/nxv:review` (any diff or PR), `/nxv:code-simplify` (recent
+changes, same behavior), `/nxv:webperf` (web performance).
+
+**Session**: `/nxv:handoff` before moving to a fresh session or agent; `/nxv:retro` at the end to
+propose kit improvements.
+
+In any flow, `nxv:brainstorm` steps in at a decision with real trade-offs, and
+`nxv:debugging-and-error-recovery` when a test goes red for no clear reason.
+
 ## Commands
 
 | Command | What it does |
